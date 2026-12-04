@@ -570,10 +570,11 @@ function selectPlot(p,center=true){if(!p)return;document.getElementById("tapAddr
  plotName.textContent=p[0];areaRow.hidden=!p[3];emptyText.hidden=true;plotArea.textContent=p[3]?p[3]+' م²':'—';renderVillaLocation(p);copyPlot.disabled=false;clearPlot.disabled=false;
  try{history.replaceState(null,'','#'+encodeURIComponent(p[0]))}catch(err){location.hash=encodeURIComponent(p[0])}document.getElementById('searchHelp').textContent='پارچەکەت لەسەر پلان دیاری کراوە.';
 }
+function showPlotSearchMiss(){document.getElementById('searchHelp').textContent=document.documentElement.lang==='en'?'No plot matches that number.':'ئەم ژمارەیە لە لیستی پارچەکاندا نییە.'}
 function suggest(){sugs.replaceChildren();const q=norm(input.value);if(!q)return;
  if(byName.has(q)){selectPlot(byName.get(q));return}
  let matches=plots.filter(p=>p[0].startsWith(q)).slice(0,9);
- if(!matches.length){document.getElementById('searchHelp').textContent='ئەم ژمارەیە لە لیستی پارچەکاندا نییە.';return}
+ if(!matches.length){if(selected){const attempted=input.value;clearSelection();input.value=attempted}showPlotSearchMiss();return}
  for(const p of matches){const li=document.createElement('li');const b=document.createElement('button');b.textContent=p[0];b.onclick=()=>selectPlot(p);li.append(b);sugs.append(li)}
 }
 let suggestTimer;input.addEventListener('input',()=>{clearTimeout(suggestTimer);suggest()});input.addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(suggestTimer);let b=sugs.querySelector('button');if(b){b.click()}else if(byName.has(norm(input.value)))selectPlot(byName.get(norm(input.value)))}});
@@ -1146,6 +1147,7 @@ const quickResults=document.createElement('section');quickResults.id='qsResults'
   if(!q('qsResults').hidden){const count=(window.ranyaMatchingPlots||[]).length;q('qsCount').textContent=count?text(count+' پارچە دۆزرایەوە',count+' plots found'):text('هیچ پارچەیەک نەدۆزرایەوە. تکایە فلتەرەکان بگۆڕە.','No plots match these filters. Try changing your selection.')}
   const mapNote=q('matchingMapNote');if(mapNote&&!mapNote.hidden)mapNote.textContent=text('سنووری '+mapNote.dataset.missing+' پارچە لە داتای نەخشەدا بەردەست نییە؛ زانیارییەکانیان لە ئەنجامەکاندا هەیە.',mapNote.dataset.missing+' matching plots have no polygon in the supplied map data. Their records remain in the results.');
   if(selected){q('searchHelp').textContent=text('پارچەکەت لە نەخشە دیاری کراوە.','Your plot is selected on the map.')}
+  else if(norm(input.value)&&!plots.some(p=>p[0].startsWith(norm(input.value))))showPlotSearchMiss();
   syncContact();
  }
  const comparisonCopy={'بەراوردی پارچەکان':'Compare plots','پارچە':'Plot','ڕووبەری زەوی':'Plot area','ئاراستەی دەرگا':'Entrance direction','نزیکی بە سەوزایی':'Distance to greenery','دیزاینی ڤێلا':'Villa design','لابردن':'Remove','دیاری نەکراوە':'Contact us for details','پشتڕاست نەکراوەتەوە':'Contact us to confirm details','پارچەیەکی دیکە لە نەخشەکە هەڵبژێرە و زیادی بکە بۆ بەراورد.':'Select another plot on the map to compare.'};
