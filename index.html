@@ -548,6 +548,14 @@ function designPhoto(key) {
  img.loading = 'lazy';
  return img;
 }
+function renderPurchaseDetails(id, villa, english){
+ let note=document.getElementById('purchaseDetails');
+ if(!note){note=document.createElement('p');note.id='purchaseDetails';note.className='route-note';placementCard.append(note)}
+ const section=id.replace(/\d+$/,'');
+ note.textContent=english
+  ? 'Section '+section+'. Contact us to confirm availability and price.'+(villa?' Villas must follow the company design.':'')
+  : 'بەشی نەخشە: '+section+' · نرخ و بەردەستبوون: پێویستیان بە پشتڕاستکردنەوەی کۆمپانیا هەیە.'+(villa?' کڕینەکە بۆ زەوییە؛ ڤێلاکە بە دیزاینی کۆمپانیا دروست دەکرێت.':'');
+}
 function renderVillaLocation(p){
  const meta=villaLocationInfo[p[0]]||['ناوەڕاست','',-1,0];
  const isVilla=/^\dV[A-E]\d+$/i.test(p[0]);
@@ -563,7 +571,7 @@ function renderVillaLocation(p){
  plotGreen.textContent=green;
  plotFacing.classList.toggle('unverified',!doorData[p[0]]);plotFacing.textContent=doorData[p[0]]?doorLabel(p[0]):isVilla?'لە پلانی بەردەست دیاری نەکراوە':'پەیوەندی بە جۆری پارچەکەوە هەیە';
  locationSummary.textContent=corner?`${name} ${p[0]} لە بەشی ${sector}ی پڕۆژەی بەرزاییەکانی ڕانیە هەڵکەوتووە و ڕوکنە. ${greenKind?green:'شوێنەکە لەسەر نەخشە دیاری کراوە.'}`:`${name} ${p[0]} لە بەشی ${sector}ی پڕۆژەی بەرزاییەکانی ڕانیە هەڵکەوتووە. ${greenKind?green:'شوێنەکە لەسەر نەخشە دیاری کراوە.'}`;
- let note=document.getElementById('purchaseDetails');if(!note){note=document.createElement('p');note.id='purchaseDetails';note.className='route-note';placementCard.append(note)}note.textContent='بەشی نەخشە: '+p[0].replace(/\d+$/,'')+' · نرخ و بەردەستبوون: پێویستیان بە پشتڕاستکردنەوەی کۆمپانیا هەیە.';if(isVilla)note.textContent+=' کڕینەکە بۆ زەوییە؛ ڤێلاکە بە دیزاینی کۆمپانیا دروست دەکرێت.';placementCard.hidden=false;
+ renderPurchaseDetails(p[0],isVilla,false);placementCard.hidden=false;
 }
 function clearSelection(){document.getElementById("tapAddress")?.setAttribute("hidden","");placementCard.hidden=true;const cs=document.getElementById('cornerStatus');if(cs)cs.hidden=true;selected=null;selectionOverlay=null;highlights.replaceChildren();plotName.textContent='';emptyText.hidden=false;areaRow.hidden=true;copyPlot.disabled=true;clearPlot.disabled=true;input.value='';sugs.replaceChildren();document.getElementById('searchHelp').textContent='نموونە: 1VA25 — ژمارەی پارچەکە بنووسە.';if(location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(err){location.hash=''}}}
 function selectPlot(p,center=true){if(!p)return;document.getElementById("tapAddress")?.setAttribute("hidden","");selected=p;input.value=p[0];sugs.replaceChildren();paintSelectedPlot(p);const [anchorX,anchorY]=getPlotAnchor(p);if(center)pointAround(anchorX,anchorY,145);
@@ -694,6 +702,7 @@ function describe(p){
  plotGreen.textContent=green;
  plotFacing.textContent=doorData[p[0]]?doorLabel(p[0]):villa?'Not verified from the available villa drawings':'Not applicable / unverified';
  locationSummary.textContent=corner?`Plot ${p[0]} is in the ${sector.toLowerCase()} section of Ranya Heights and it is a corner plot. ${type?green:'Its map label location is identified.'}`:`Plot ${p[0]} is in the ${sector.toLowerCase()} section of Ranya Heights. ${type?green:'Its map label location is identified.'}`;
+ renderPurchaseDetails(p[0],villa,true);
  placementCard.hidden=false;
 }
 const originalLocation=renderVillaLocation;
@@ -1128,7 +1137,7 @@ const quickResults=document.createElement('section');quickResults.id='qsResults'
   availabilityNote.textContent=availability();
   const compare=document.querySelector('.compareAdd');if(compare)compare.textContent=compare.disabled?text('لە بەراورددایە یان لیستەکە پڕە','Already compared or comparison full'):text('زیادکردن بۆ بەراورد','Add to comparison');
   for(const [id,ku,en] of [['plotSector','شوێنی پارچە','Plot location'],['plotGreen','سەوزایی و پارک','Greenery and parks'],['plotFacing','ئاراستەی دەرگا','Entrance direction']]){const field=q(id);field.parentElement.querySelector('span').textContent=text(ku,en)}
-  if(english()&&id){q('plotArea').textContent=selected[3]?selected[3]+' m²':'Contact us for area';q('plotSector').textContent=q('plotSector').textContent.replace('زۆنی ١','Zone 1').replace('زۆنی ٢','Zone 2');const note=q('purchaseDetails');if(note)note.textContent='Section '+id.replace(/\d+$/,'')+'. Contact us to confirm availability and price. Villas must follow the company design.';const facing=q('plotFacing');const directions={'باکووری ڕۆژهەڵات':'Northeast','باکووری ڕۆژئاوا':'Northwest','باشووری ڕۆژهەڵات':'Southeast','باشووری ڕۆژئاوا':'Southwest','باکوور':'North','باشوور':'South','ڕۆژهەڵات':'East','ڕۆژئاوا':'West'};for(const [ku,en] of Object.entries(directions))facing.textContent=facing.textContent.replace(ku,en)}
+  if(english()&&id){q('plotArea').textContent=selected[3]?selected[3]+' m²':'Contact us for area';q('plotSector').textContent=q('plotSector').textContent.replace('زۆنی ١','Zone 1').replace('زۆنی ٢','Zone 2');const facing=q('plotFacing');const directions={'باکووری ڕۆژهەڵات':'Northeast','باکووری ڕۆژئاوا':'Northwest','باشووری ڕۆژهەڵات':'Southeast','باشووری ڕۆژئاوا':'Southwest','باکوور':'North','باشوور':'South','ڕۆژهەڵات':'East','ڕۆژئاوا':'West'};for(const [ku,en] of Object.entries(directions))facing.textContent=facing.textContent.replace(ku,en)}
   if(id){const url=new URL(salesInquiry(id));q('visitLink').href=url.href;q('waApp').href='whatsapp://send?phone=9647702460707&text='+encodeURIComponent(url.searchParams.get('text'));q('waOptions').querySelector('textarea').value=url.searchParams.get('text')}
  }
  function syncLanguage(){
